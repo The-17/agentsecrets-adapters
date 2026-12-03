@@ -109,7 +109,7 @@ PRIMITIVES = {
     "aws_sigv4", "hmac", "postgres_dsn",
 }
 
-SETTABLE_HEADERS = ("Content-Type", "Accept")
+SETTABLE_HEADERS = ("Content-Type", "Accept", "DD-API-KEY")
 SETTABLE_HEADER_RE = re.compile(r"^X-[A-Za-z0-9-]+$")
 FORBIDDEN_HEADERS = {"authorization", "cookie", "host", "proxy-authorization",
                      "proxy-authenticate", "proxy-connection", "content-length"}
@@ -238,7 +238,8 @@ def check_interpolation(doc: dict) -> None:
                 for leaf in leaves:
                     for ref in refs_in_string(leaf):
                         check_ref(ref, inputs, allow_admin=True, allow_minted=is_test,
-                                  allow_previous=False, where=f"operations.{op_name}.body")
+                                  allow_previous=op_name in ("retire", "precheck"),
+                                  where=f"operations.{op_name}.body")
         sql = step.get("sql")
         if sql:
             probe = sql.get("probe") or {}

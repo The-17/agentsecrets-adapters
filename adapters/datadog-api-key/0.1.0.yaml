@@ -1,0 +1,76 @@
+# Reference descriptor: datadog-api-key@0.1.0
+# Rotates a Datadog organization API key using a personal or service access
+# token with api_keys_write and api_keys_delete permissions.
+
+meta:
+  id: datadog-api-key
+  version: 0.1.0
+  display_name: "Datadog API Key"
+  author: "@agentsecrets"
+  description: "Creates a scoped Datadog API key, validates the minted key, then deletes the old one."
+  allowed_hosts:
+    - api.datadoghq.com
+
+auth:
+  primitive: bearer_token
+  credential_source: admin_credential
+  credential_field: DD_BEARER_TOKEN
+
+inputs:
+  target_name:
+    type: string
+    min_length: 1
+    max_length: 64
+    default: "agentsecrets-rotation"
+    description: "Name for the minted API key"
+
+operations:
+  mint:
+    http:
+      method: POST
+      url: "https://api.datadoghq.com/api/v2/api_keys"
+      headers:
+        Content-Type: "application/json"
+      body:
+        data:
+          type: "api_keys"
+          attributes:
+            name: "${inputs.target_name}"
+    extract:
+      new_credential: "$.data.attributes.key"
+    timeout_seconds: 15
+    assert:
+      - path: "$.data.type"
+        equals: "api_keys"
+
+  test:
+    http:
+      method: GET
+      url: "https://api.datadoghq.com/api/v2/validate"
+      auth_override:
+        primitive: api_key_header
+        credential_source: minted_credential
+        header_name: "DD-API-KEY"
+    timeout_seconds: 15
+    assert:
+      - path: "$.data.attributes.valid"
+        equals: true
+
+  retire:
+    http:
+      method: DELETE
+      url: "https://api.datadoghq.com/api/v2/api_keys/${previous.provider_id}"
+    timeout_seconds: 15
+    assert:
+      - path: "$.already_gone"
+        exists: false
+        allow_status: [204, 404]
+
+track:
+  provider_id: "$.data.id"
+
+limits:
+  max_retries: 2
+  retry_on: [429, 500, 502, 503, 504]
+  max_response_bytes: 65536
+  step_timeout_seconds: 15

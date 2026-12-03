@@ -1,0 +1,16 @@
+{
+  "operation": "test",
+  "request_match": {
+    "method": "POST",
+    "host": "login.microsoftonline.com",
+    "path": "/CANARY_TENANT_ID_001/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "access_token": "CANARY_ACCESS_TOKEN_001"
+    }
+  }
+}

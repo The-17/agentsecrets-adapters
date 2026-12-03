@@ -1,0 +1,22 @@
+{
+  "operation": "test",
+  "request_match": {
+    "method": "GET",
+    "host": "api.datadoghq.com",
+    "path": "/api/v2/validate"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "type": "validate_v2",
+        "id": "CANARY_ORG_ID_001",
+        "attributes": {
+          "api_key_id": "CANARY_DATADOG_KEY_ID_001",
+          "api_key_scopes": ["metrics_write"],
+          "valid": true
+        }
+      }
+    }
+  }
+}
