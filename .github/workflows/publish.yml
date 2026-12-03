@@ -119,8 +119,12 @@ jobs:
           for attempt in 1 2 3; do
             # The steps above generated files. Discard them before rebasing so
             # git has no unstaged changes, then regenerate against current main.
-            git checkout -- registry.json
-            find adapters -name '*.attestation.json' -print0 | xargs -0 -r rm -f
+            git checkout -- registry.json adapters
+            for f in $(find adapters -name '*.attestation.json' -type f); do
+              if ! git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
+                rm -f "$f"
+              fi
+            done
             # Two merges can land before either publish job starts. Rebase on
             # the current main and regenerate against the merged bytes so the
             # registry never overwrites another job's hashes or statuses.
