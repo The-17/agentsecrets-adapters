@@ -1,0 +1,11 @@
+{
+  "adapter": "github-app-installation-token",
+  "version": "0.1.0",
+  "content_hash": "sha256:910317c33e9e40d2214764ae04bcbc49d381864d68e91c19780de411e3845847",
+  "approver": "SteppaCodes",
+  "pr": "0",
+  "approved_at": "2026-12-03T19:07:19.701178+00:00",
+  "key_id": "e6b758cf48c2f797",
+  "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+  "signature": "a8a07e782496dfc569779600be7ab79d14c3c889c829534888e3ed3ace0f319563c85028fc30c65d7ad54ae934eac25818152d5034c8cd7656dfc77142406d08"
+}

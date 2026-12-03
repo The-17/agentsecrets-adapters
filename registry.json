@@ -14,9 +14,13 @@
           "path": "adapters/aws-sts-access-key/0.1.0.yaml",
           "content_hash": "sha256:6ce49b08ee87e963159a1497ed17977d5ae79b45849f7f331c79df4b8376b58b",
           "spec_version": 1,
-          "status": "in_review",
-          "signature": null,
-          "note": "Automated gate passed; awaiting human review."
+          "status": "listed",
+          "signature": {
+            "key_id": "e6b758cf48c2f797",
+            "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+            "signature": "2aa36878c4cd3b01c604fc5a8c9ec0fea5ac5c4ecee45dddc021d204dcc9a08205c0507a1b5bda15081d574ca76ecd51690a14887013113cc773940470648a08"
+          },
+          "note": "Listed on human verdict (PR label verdict:list)."
         }
       ]
     },
@@ -32,9 +36,13 @@
           "path": "adapters/azure-ad-app-secret/0.1.0.yaml",
           "content_hash": "sha256:cfae98c0f1b0e8e683091b970f2e5e07428911a095f285f30c51ad404a5a89aa",
           "spec_version": 1,
-          "status": "in_review",
-          "signature": null,
-          "note": "Automated gate passed; awaiting human review."
+          "status": "listed",
+          "signature": {
+            "key_id": "e6b758cf48c2f797",
+            "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+            "signature": "07f11c77f1db35b647f437425fe3b3dd548aa05f46addc3498ff0e7d7d38092d16ca0f449f94e0ecc9bbb8212f6965dce405cb45c0b0b74eda02602de218700e"
+          },
+          "note": "Listed on human verdict (PR label verdict:list)."
         }
       ]
     },
@@ -72,9 +80,13 @@
           "path": "adapters/datadog-api-key/0.1.0.yaml",
           "content_hash": "sha256:7ae97c5dafc89f5c8bc5c98e25103a30550ecb8c81a2beb8ad52d1f25bc4ba48",
           "spec_version": 1,
-          "status": "in_review",
-          "signature": null,
-          "note": "Automated gate passed; awaiting human review."
+          "status": "listed",
+          "signature": {
+            "key_id": "e6b758cf48c2f797",
+            "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+            "signature": "af2172908eb14a1c63f9e8d6c8c1da14a821f7d8b9d20411083f55cfdb3e5fad5b584d207d2971663b030608701e78db0ab4ecba8ff2c7650d17d1598b8a4d01"
+          },
+          "note": "Listed on human verdict (PR label verdict:list)."
         }
       ]
     },
@@ -90,9 +102,13 @@
           "path": "adapters/gcp-service-account-key/0.1.0.yaml",
           "content_hash": "sha256:b02efa45d57badccd09c88f6955f323d92aba240d24642d857c1d2cb069a8327",
           "spec_version": 1,
-          "status": "in_review",
-          "signature": null,
-          "note": "Automated gate passed; awaiting human review."
+          "status": "listed",
+          "signature": {
+            "key_id": "e6b758cf48c2f797",
+            "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+            "signature": "7b3e3dff3a61247d6b6adc1ea7ec7c952756b34d3864c1fc1eaea7c2b637a6254acc22158add5fd0bb8f7b1472b913dc13753852e856e7a36fceabbf98b44800"
+          },
+          "note": "Listed on human verdict (PR label verdict:list)."
         }
       ]
     },
@@ -108,9 +124,13 @@
           "path": "adapters/github-app-installation-token/0.1.0.yaml",
           "content_hash": "sha256:910317c33e9e40d2214764ae04bcbc49d381864d68e91c19780de411e3845847",
           "spec_version": 1,
-          "status": "in_review",
-          "signature": null,
-          "note": "Automated gate passed; awaiting human review."
+          "status": "listed",
+          "signature": {
+            "key_id": "e6b758cf48c2f797",
+            "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+            "signature": "c427857dac9779ada5e877ea7cc1e857f2069537ceb3841c7a1bde1ee103e4d82fb6d6b53e1dc4aab3f6160168656d41d2f2239873c742c65c3fbfa107ff3509"
+          },
+          "note": "Listed on human verdict (PR label verdict:list)."
         }
       ]
     },

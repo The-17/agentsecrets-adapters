@@ -1,0 +1,11 @@
+{
+  "adapter": "azure-ad-app-secret",
+  "version": "0.1.0",
+  "content_hash": "sha256:cfae98c0f1b0e8e683091b970f2e5e07428911a095f285f30c51ad404a5a89aa",
+  "approver": "SteppaCodes",
+  "pr": "0",
+  "approved_at": "2026-12-03T19:07:19.700433+00:00",
+  "key_id": "e6b758cf48c2f797",
+  "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+  "signature": "f07c859842001f7b27fea54fc8f098796522d41a20ac0581b46fd1edca6b8a7f66c5fd2e9b81b7aa0cda7b0f89a845c0b869340ba73cb7ba499976aec9adb903"
+}

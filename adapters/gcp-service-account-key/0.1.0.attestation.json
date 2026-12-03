@@ -1,0 +1,11 @@
+{
+  "adapter": "gcp-service-account-key",
+  "version": "0.1.0",
+  "content_hash": "sha256:b02efa45d57badccd09c88f6955f323d92aba240d24642d857c1d2cb069a8327",
+  "approver": "SteppaCodes",
+  "pr": "0",
+  "approved_at": "2026-12-03T19:07:19.701017+00:00",
+  "key_id": "e6b758cf48c2f797",
+  "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+  "signature": "11ca2e3533d7867dfdde647b36b8b9be09872373db72840314432fb9ad413ea44bc9cdb82670a5cc5079c6293cfeaaa69031d7c5f9ee078af10981ef47206208"
+}

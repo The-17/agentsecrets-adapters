@@ -1,0 +1,11 @@
+{
+  "adapter": "aws-sts-access-key",
+  "version": "0.1.0",
+  "content_hash": "sha256:6ce49b08ee87e963159a1497ed17977d5ae79b45849f7f331c79df4b8376b58b",
+  "approver": "SteppaCodes",
+  "pr": "0",
+  "approved_at": "2026-12-03T19:07:19.700051+00:00",
+  "key_id": "e6b758cf48c2f797",
+  "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+  "signature": "7974a4b1eda77dac321d9f8d1565240ed42015e5a9c084b2aa039aeee1e302c74c51fbbf53c061f7d33dde3a1d9057b193955c16c678d1ccad37cb3559c00508"
+}

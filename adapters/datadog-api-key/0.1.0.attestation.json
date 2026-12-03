@@ -1,0 +1,11 @@
+{
+  "adapter": "datadog-api-key",
+  "version": "0.1.0",
+  "content_hash": "sha256:7ae97c5dafc89f5c8bc5c98e25103a30550ecb8c81a2beb8ad52d1f25bc4ba48",
+  "approver": "SteppaCodes",
+  "pr": "0",
+  "approved_at": "2026-12-03T19:07:19.700829+00:00",
+  "key_id": "e6b758cf48c2f797",
+  "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+  "signature": "6ef95f3d37ae558ada444644f66c113500c76cb2b8187cd25083e2adfc2cb1ff671e510846121cf22b83c16f85f6187da48d8256446c09427d10b1dff6e4e103"
+}
