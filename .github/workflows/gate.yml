@@ -40,6 +40,14 @@ jobs:
             python tools/gate/gate.py check $CHANGED
           fi
 
+      - name: Replay changed fixtures
+        run: |
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'adapters/*/*.yaml' | tr '\n' ' ')
+          if [ -n "$CHANGED" ]; then
+            # shellcheck disable=SC2086
+            python tools/gate/replay.py $CHANGED
+          fi
+
       - name: Drift classification
         run: |
           CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'adapters/*/*.yaml' | tr '\n' ' ')
@@ -92,4 +100,28 @@ jobs:
                 issue_number: context.payload.pull_request.number,
                 labels: [...labels],
               });
+            }
+
+  # Listing is a human decision. Make it a required check so a PR cannot merge
+  # green without an explicit verdict attached to the reviewed bytes.
+  verdict:
+    name: human verdict before merge
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = (context.payload.pull_request.labels || []).map(l => l.name);
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              ...context.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const trailer = commits.some(c => /^Registry-Verdict:\s*list\s*$/m.test(c.commit.message || ''));
+            if (!labels.includes('verdict:list') && !trailer) {
+              core.setFailed('Apply the verdict:list label after human review, or add a Registry-Verdict: list commit trailer.');
+            } else {
+              core.info('Human listing verdict present.');
             }

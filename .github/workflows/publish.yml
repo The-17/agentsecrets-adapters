@@ -64,6 +64,24 @@ jobs:
       - name: Regenerate registry
         run: python tools/publish/regen.py --apply-verdict "${{ steps.verdict.outputs.verdict }}"
 
+      - name: Find approving review
+        id: approval
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR=$(gh pr list --search "${{ github.sha }}" --state merged --json number --jq '.[0].number' 2>/dev/null || true)
+          APPROVER=$(gh api "repos/${{ github.repository }}/pulls/${PR}/reviews" \
+            --jq '[.[] | select(.state=="APPROVED") | .user.login][0]' 2>/dev/null || true)
+          if [ -z "$APPROVER" ]; then APPROVER="${{ github.actor }}"; fi
+          echo "pr=${PR:-0}" >> "$GITHUB_OUTPUT"
+          echo "approver=$APPROVER" >> "$GITHUB_OUTPUT"
+
+      - name: Sign approval attestations
+        run: python tools/publish/attest.py sign --registry registry.json --approver "${{ steps.approval.outputs.approver }}" --pr "${{ steps.approval.outputs.pr }}"
+
+      - name: Verify approval attestations
+        run: python tools/publish/attest.py verify --registry registry.json
+
       - name: Sign listed versions
         run: python tools/publish/sign.py
 
@@ -79,6 +97,7 @@ jobs:
             git config user.name "registry-bot"
             git config user.email "registry-bot@agentsecrets.tech"
             git add registry.json
+            find adapters -name '*.attestation.json' -print0 | xargs -0 -r git add
             git commit -m "registry: regenerate directory [skip ci]"
             git push
           fi

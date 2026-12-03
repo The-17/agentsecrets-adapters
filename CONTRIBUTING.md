@@ -27,9 +27,14 @@ Identical checks run in CI, so there is no reason to guess:
 ```bash
 pip install -r tools/requirements.txt
 python tools/gate/gate.py check adapters/<your-id>/<your-version>.yaml
+python tools/gate/replay.py adapters/<your-id>/<your-version>.yaml
 python tools/gate/gate.py scan-secrets
 python -m pytest tools/ -q
 ```
+
+The replay command checks that recorded fixtures actually satisfy the
+descriptor's assertions. It fails on a false assertion or a request that does
+not match the declared method, host, and path.
 
 The gate rejects on: schema violations, wildcard/IP/loopback/own-infrastructure
 hosts, unknown auth primitives, header injection attempts, admin credentials in
@@ -41,20 +46,22 @@ fixture, and any secret-shaped string outside `CANARY_*`.
 ## What happens after you open the PR
 
 1. **Automated gate** (CI, minutes): gate unit tests → JSON Schema → static
-   host/auth/extraction checks → fixture contract → canary scan. Failure =
-   job summary + exit code, fix and push. CI also labels the PR with its drift
-   class (`drift:major`, `drift:minor`, `drift:patch`, `drift:new-adapter`).
-2. **Human review.** Merging on `main` re-gates the merged bytes, fills the
-   content hash, and moves your version to `in_review`. That is availability
-   staging — not listing.
-3. **Verdict.** A maintainer applies the `verdict:list` label to the merged PR
-   (or writes `Registry-Verdict: list` as a commit trailer). Only then does the
-   version become `listed`, globally pinnable, and signed.
+   host/auth/extraction checks → fixture contract → fixture replay → canary
+   scan. Failure = job summary + exit code, fix and push. CI also labels the PR
+   with its drift class (`drift:major`, `drift:minor`, `drift:patch`,
+   `drift:new-adapter`).
+2. **Human review.** The `verdict:list` label, or a `Registry-Verdict: list`
+   commit trailer, is a required check on the PR. Apply it only after reviewing
+   the exact bytes.
+3. **Publish.** Merge into `main` re-gates the merged bytes, fills the content
+   hash, moves the version to `in_review` or `listed` according to the verdict,
+   and writes a signed approval attestation with the approver, PR number,
+   timestamp, and content hash. Publish refuses to list a version without a
+   valid attestation.
 4. **Availability ≠ activation.** Nobody's existing rotations change — tenants
    opt in per arm with a diff. That rule is load-bearing; it is not negotiable.
 
-Without a `verdict:list` signal your version stays `in_review` indefinitely.
-Silence is not approval.
+Without a `verdict:list` signal the PR cannot merge. Silence is not approval.
 
 ## Ground rules
 
