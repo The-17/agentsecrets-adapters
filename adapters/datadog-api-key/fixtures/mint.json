@@ -1,0 +1,22 @@
+{
+  "operation": "mint",
+  "request_match": {
+    "method": "POST",
+    "host": "api.datadoghq.com",
+    "path": "/api/v2/api_keys"
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "data": {
+        "type": "api_keys",
+        "id": "CANARY_DATADOG_KEY_ID_001",
+        "attributes": {
+          "name": "agentsecrets-rotation",
+          "key": "CANARY_DATADOG_KEY_001",
+          "last4": "N001"
+        }
+      }
+    }
+  }
+}

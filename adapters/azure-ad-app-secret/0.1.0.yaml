@@ -1,0 +1,98 @@
+# Reference descriptor: azure-ad-app-secret@0.1.0
+# Rotates a Microsoft Entra application client secret through Microsoft Graph.
+# Admin credential is a Graph bearer token with Application.ReadWrite.OwnedBy
+# on the target application.
+
+meta:
+  id: azure-ad-app-secret
+  version: 0.1.0
+  display_name: "Microsoft Entra Application Client Secret"
+  author: "@agentsecrets"
+  description: "Adds a new application password, proves it with a client-credentials token, then removes the old password."
+  allowed_hosts:
+    - graph.microsoft.com
+    - login.microsoftonline.com
+
+auth:
+  primitive: bearer_token
+  credential_source: admin_credential
+  credential_field: GRAPH_TOKEN
+
+inputs:
+  application_id:
+    type: string
+    min_length: 36
+    max_length: 36
+    description: "Graph object id of the target application"
+  client_id:
+    type: string
+    min_length: 36
+    max_length: 36
+    description: "Application (client) id used for the client-credentials probe"
+  tenant_id:
+    type: string
+    min_length: 36
+    max_length: 36
+    description: "Entra tenant id"
+  display_name:
+    type: string
+    min_length: 1
+    max_length: 64
+    default: "agentsecrets-rotation"
+    description: "Friendly name for the new password credential"
+
+operations:
+  mint:
+    http:
+      method: POST
+      url: "https://graph.microsoft.com/v1.0/applications/${inputs.application_id}/addPassword"
+      headers:
+        Content-Type: "application/json"
+      body:
+        passwordCredential:
+          displayName: "${inputs.display_name}"
+    extract:
+      new_credential: "$.secretText"
+    timeout_seconds: 15
+    assert:
+      - path: "$.keyId"
+        exists: true
+
+  test:
+    http:
+      method: POST
+      url: "https://login.microsoftonline.com/${inputs.tenant_id}/oauth2/v2.0/token"
+      headers:
+        Content-Type: "application/x-www-form-urlencoded"
+      body:
+        client_id: "${inputs.client_id}"
+        scope: "https://graph.microsoft.com/.default"
+        grant_type: "client_credentials"
+        client_secret: "${minted_credential}"
+    timeout_seconds: 15
+    assert:
+      - path: "$.access_token"
+        exists: true
+
+  retire:
+    http:
+      method: POST
+      url: "https://graph.microsoft.com/v1.0/applications/${inputs.application_id}/removePassword"
+      headers:
+        Content-Type: "application/json"
+      body:
+        keyId: "${previous.provider_id}"
+    timeout_seconds: 15
+    assert:
+      - path: "$.already_gone"
+        exists: false
+        allow_status: [204, 404]
+
+track:
+  provider_id: "$.keyId"
+
+limits:
+  max_retries: 2
+  retry_on: [429, 500, 502, 503, 504]
+  max_response_bytes: 65536
+  step_timeout_seconds: 15

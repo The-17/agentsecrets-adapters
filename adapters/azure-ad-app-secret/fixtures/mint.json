@@ -1,0 +1,18 @@
+{
+  "operation": "mint",
+  "request_match": {
+    "method": "POST",
+    "host": "graph.microsoft.com",
+    "path": "/v1.0/applications/CANARY_OBJECT_ID_001/addPassword"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "keyId": "CANARY_KEY_ID_001",
+      "secretText": "CANARY_AZURE_SECRET_001",
+      "displayName": "agentsecrets-rotation",
+      "startDateTime": "2026-01-01T00:00:00Z",
+      "endDateTime": "2028-01-01T00:00:00Z"
+    }
+  }
+}

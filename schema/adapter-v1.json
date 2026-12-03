@@ -214,7 +214,8 @@
               "required": ["primitive", "credential_source"],
               "properties": {
                 "primitive": { "type": "string" },
-                "credential_source": { "type": "string", "enum": ["admin_credential", "minted_credential"] }
+                "credential_source": { "type": "string", "enum": ["admin_credential", "minted_credential"] },
+                "header_name": { "$ref": "#/$defs/template_string" }
               }
             }
           }

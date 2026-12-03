@@ -1,0 +1,12 @@
+{
+  "operation": "retire",
+  "request_match": {
+    "method": "DELETE",
+    "host": "api.datadoghq.com",
+    "path": "/api/v2/api_keys/CANARY_DATADOG_KEY_ID_001"
+  },
+  "response": {
+    "status": 204,
+    "body": {}
+  }
+}

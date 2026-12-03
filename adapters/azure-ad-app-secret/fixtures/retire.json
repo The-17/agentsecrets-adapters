@@ -1,0 +1,12 @@
+{
+  "operation": "retire",
+  "request_match": {
+    "method": "POST",
+    "host": "graph.microsoft.com",
+    "path": "/v1.0/applications/CANARY_OBJECT_ID_001/removePassword"
+  },
+  "response": {
+    "status": 204,
+    "body": {}
+  }
+}
