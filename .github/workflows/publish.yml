@@ -72,8 +72,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PR=$(gh pr list --search "${{ github.sha }}" --state merged --json number --jq '.[0].number' 2>/dev/null || true)
-          APPROVER=$(gh api "repos/${{ github.repository }}/pulls/${PR}/reviews" \
-            --jq '[.[] | select(.state=="APPROVED") | .user.login][0]' 2>/dev/null || true)
+          APPROVER=""
+          if [ -n "$PR" ] && [ "$PR" != "0" ]; then
+            APPROVER=$(gh api "repos/${{ github.repository }}/pulls/${PR}/reviews" \
+              --jq '[.[] | select(.state=="APPROVED") | .user.login][0]' 2>/dev/null || true)
+          fi
+          # A manual dispatch has no merged PR for this SHA. The actor who
+          # started it is the recorded approver in that case.
           if [ -z "$APPROVER" ]; then APPROVER="${{ github.actor }}"; fi
           echo "pr=${PR:-0}" >> "$GITHUB_OUTPUT"
           echo "approver=$APPROVER" >> "$GITHUB_OUTPUT"
