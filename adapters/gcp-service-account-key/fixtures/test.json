@@ -1,0 +1,17 @@
+{
+  "operation": "test",
+  "request_match": {
+    "method": "POST",
+    "host": "oauth2.googleapis.com",
+    "path": "/token",
+    "body": { "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer" }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "access_token": "CANARY_EXCHANGED_ACCESS_TOKEN_001",
+      "token_type": "Bearer",
+      "expires_in": 3600
+    }
+  }
+}
