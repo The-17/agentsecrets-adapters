@@ -128,10 +128,16 @@ def regenerate(registry: dict) -> tuple[dict, list[str]]:
     return out, notices
 
 
-def apply_verdict(registry: dict, verdict: str) -> list[str]:
-    """Status transitions after a green gate. Never downgrades, never auto-lists."""
+def apply_verdict(registry: dict, verdict: str, approved: set[str] | None = None) -> list[str]:
+    """Status transitions after a green gate. Never downgrades, never auto-lists.
+
+    `approved` is a durable set of `id@version` values derived from merged PRs
+    that carry verdict:list. It does not depend on which SHA triggered this
+    publish run.
+    """
     if verdict not in ("list", "none"):
         raise GateFailure(f"unknown verdict {verdict!r}")
+    approved = approved or set()
     notices: list[str] = []
     for a in registry.get("adapters", []):
         for v in a.get("versions", []):
@@ -140,9 +146,9 @@ def apply_verdict(registry: dict, verdict: str) -> list[str]:
                 v["status"] = "in_review"
                 v["note"] = "Automated gate passed; awaiting human review."
                 notices.append(f"{a['id']}@{v['version']}: draft -> in_review")
-            elif st == "in_review" and verdict == "list":
+            elif st == "in_review" and (verdict == "list" or f"{a['id']}@{v['version']}" in approved):
                 v["status"] = "listed"
-                v["note"] = "Listed on human verdict (PR label verdict:list)."
+                v["note"] = "Listed on human verdict (verdict:list on a merged PR)."
                 notices.append(f"{a['id']}@{v['version']}: in_review -> listed")
             elif st == "in_review":
                 # No list verdict: stays in review. Silence is not approval.
@@ -165,6 +171,8 @@ def cmd_regen(argv: list[str]) -> int:
     ap.add_argument("--check", action="store_true",
                     help="verify committed file matches regeneration; do not write")
     ap.add_argument("--apply-verdict", default="none", choices=["none", "list"])
+    ap.add_argument("--approve", default="",
+                    help="comma/space separated id@version values approved on merged PRs")
     args = ap.parse_args(argv)
     reg_path = Path(args.registry)
     registry = load_registry(reg_path)
@@ -173,7 +181,10 @@ def cmd_regen(argv: list[str]) -> int:
         # Gate every on-disk descriptor before any status moves (fail closed).
         for path in iter_descriptors(REPO_ROOT):
             check_file(path, new)
-        notices.extend(apply_verdict(new, args.apply_verdict))
+        approved = {
+            item.strip() for item in args.approve.replace(" ", ",").split(",") if item.strip()
+        }
+        notices.extend(apply_verdict(new, args.apply_verdict, approved))
     except GateFailure as exc:
         print(json.dumps({"error": str(exc)}, sort_keys=True))
         return 1

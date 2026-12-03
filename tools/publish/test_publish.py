@@ -152,6 +152,16 @@ def test_verdict_list_promotes_once():
     assert reg["adapters"][0]["versions"][0]["status"] == "listed"
 
 
+def test_approved_versions_promote_without_trigger_verdict():
+    reg = {"adapters": [{"id": "ex", "versions": [
+        {"version": "1.0.0", "status": "in_review"},
+        {"version": "2.0.0", "status": "in_review"},
+    ]}]}
+    apply_verdict(reg, "none", {"ex@1.0.0"})
+    statuses = [v["status"] for v in reg["adapters"][0]["versions"]]
+    assert statuses == ["listed", "in_review"]
+
+
 def test_verdict_never_downgrades():
     for st in ("listed", "revoked"):
         reg = {"adapters": [{"id": "ex", "versions": [{"version": "1.0.0", "status": st}]}]}

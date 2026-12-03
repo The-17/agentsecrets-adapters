@@ -47,40 +47,36 @@ jobs:
           python tools/gate/gate.py check --all
           python tools/gate/gate.py scan-secrets
 
-      - name: Resolve human verdict
-        id: verdict
+      - name: Resolve human approvals
+        id: approvals
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Approval is durable: any merged PR carrying verdict:list counts on
+          # every future publish run, regardless of what triggered this run.
+          APPROVED=""
+          PRS=$(gh api "repos/${{ github.repository }}/pulls?state=closed&per_page=100" \
+            --jq '.[] | select(.merged_at != null) | select(any(.labels[]?; .name == "verdict:list")) | .number' \
+            2>/dev/null || true)
+          for PR in $PRS; do
+            FILES=$(gh api "repos/${{ github.repository }}/pulls/${PR}/files" \
+              --jq '.[].filename' 2>/dev/null || true)
+            for F in $FILES; do
+              if [[ "$F" =~ ^adapters/([^/]+)/([^/]+)\.yaml$ ]]; then
+                APPROVED="$APPROVED ${BASH_REMATCH[1]}@${BASH_REMATCH[2]}"
+              fi
+            done
+          done
           VERDICT="none"
-          PR=$(gh pr list --search "${{ github.sha }}" --state merged --json number --jq '.[0].number' 2>/dev/null || true)
-
-          # 1. Merged-PR label (primary evidence: review happened on the PR).
-          LABELS=""
-          if [ -n "$PR" ] && [ "$PR" != "0" ]; then
-            LABELS=$(gh pr view "$PR" --json labels --jq '.labels[].name' 2>/dev/null || true)
-          fi
-          if echo "$LABELS" | grep -qx "verdict:list"; then
-            VERDICT="list"
-          fi
-
-          # 2. Commit trailer on any commit in the merged PR. A merge commit
-          #    message does not carry the PR's commit trailers.
-          if [ "$VERDICT" = "none" ] && [ -n "$PR" ] && [ "$PR" != "0" ]; then
-            MESSAGES=$(gh api "repos/${{ github.repository }}/pulls/${PR}/commits" \
-              --jq '.[].commit.message' 2>/dev/null || true)
-            if echo "$MESSAGES" | grep -q "^Registry-Verdict: list$"; then
-              VERDICT="list"
-            fi
-          fi
-
-          # 3. Commit trailer on a direct push.
-          if [ "$VERDICT" = "none" ] && git log -1 --format=%B | grep -q "^Registry-Verdict: list$"; then
+          if git log -1 --format=%B | grep -q "^Registry-Verdict: list$"; then
             VERDICT="list"
           fi
           echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
-          echo "Verdict: $VERDICT"
+          echo "approve=$(echo $APPROVED | xargs)" >> "$GITHUB_OUTPUT"
+          echo "Approved versions: $APPROVED"
 
       - name: Regenerate registry
-        run: python tools/publish/regen.py --apply-verdict "${{ steps.verdict.outputs.verdict }}"
+        run: python tools/publish/regen.py --apply-verdict "${{ steps.approvals.outputs.verdict }}" --approve "${{ steps.approvals.outputs.approve }}"
 
       - name: Find approving review
         id: approval
@@ -129,7 +125,7 @@ jobs:
             # the current main and regenerate against the merged bytes so the
             # registry never overwrites another job's hashes or statuses.
             git pull --rebase origin "${GITHUB_REF_NAME}"
-            python tools/publish/regen.py --apply-verdict "${{ steps.verdict.outputs.verdict }}"
+            python tools/publish/regen.py --apply-verdict "${{ steps.approvals.outputs.verdict }}" --approve "${{ steps.approvals.outputs.approve }}"
             python tools/publish/attest.py sign --registry registry.json \
               --approver "${{ steps.approval.outputs.approver }}" --pr "${{ steps.approval.outputs.pr }}"
             python tools/publish/attest.py verify --registry registry.json
