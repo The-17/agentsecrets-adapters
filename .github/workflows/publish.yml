@@ -16,6 +16,8 @@ on:
     paths:
       - "adapters/**"
       - "schema/**"
+  # Lets a maintainer retry publication after a race without another merge.
+  workflow_dispatch:
 
 jobs:
   publish:
@@ -91,16 +93,32 @@ jobs:
 
       - name: Commit registry if changed
         run: |
-          if git diff --quiet -- registry.json; then
-            echo "registry.json unchanged."
-          else
-            git config user.name "registry-bot"
-            git config user.email "registry-bot@agentsecrets.tech"
+          git config user.name "registry-bot"
+          git config user.email "registry-bot@agentsecrets.tech"
+          for attempt in 1 2 3; do
+            # Two merges can land before either publish job starts. Rebase on
+            # the current main and regenerate against the merged bytes so the
+            # registry never overwrites another job's hashes or statuses.
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            python tools/publish/regen.py --apply-verdict "${{ steps.verdict.outputs.verdict }}"
+            python tools/publish/attest.py sign --registry registry.json \
+              --approver "${{ steps.approval.outputs.approver }}" --pr "${{ steps.approval.outputs.pr }}"
+            python tools/publish/attest.py verify --registry registry.json
+            python tools/publish/sign.py
+            env REGISTRY_SIGNING_KEY="${{ secrets.REGISTRY_SIGNING_KEY }}" python tools/publish/sign.py --verify-only
             git add registry.json
             find adapters -name '*.attestation.json' -print0 | xargs -0 -r git add
+            if git diff --cached --quiet; then
+              echo "registry unchanged after rebase."
+              break
+            fi
             git commit -m "registry: regenerate directory [skip ci]"
-            git push
-          fi
+            if git push origin HEAD:"${GITHUB_REF_NAME}"; then
+              echo "registry published on attempt $attempt."
+              break
+            fi
+            echo "push rejected, retrying ($attempt/3)."
+          done
 
       - name: Publish summary
         run: |
