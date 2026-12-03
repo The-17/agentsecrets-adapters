@@ -1,0 +1,80 @@
+# Conforms to adapter spec v1 (schema/adapter-v1.json).
+# GCP service-account key rotation: create key -> exchange for access token -> delete key.
+
+meta:
+  id: gcp-service-account-key
+  version: 0.1.0
+  display_name: "GCP Service Account Key"
+  author: "@agentsecrets"
+  description: "Rotates a GCP service account key: creates a replacement key via IAM, validates it by exchanging its signed assertion for an OAuth2 access token, then deletes the previous key."
+  allowed_hosts:
+    - iam.googleapis.com
+    - oauth2.googleapis.com
+
+auth:
+  primitive: bearer_token
+  credential_source: admin_credential
+  credential_field: access_token
+
+inputs:
+  project_id:
+    type: string
+    min_length: 1
+    max_length: 64
+    description: "GCP project that owns the service account"
+  service_account_email:
+    type: string
+    min_length: 1
+    max_length: 256
+    description: "Service account whose key rotates"
+
+operations:
+  mint:
+    http:
+      method: POST
+      url: "https://iam.googleapis.com/v1/projects/${inputs.project_id}/serviceAccounts/${inputs.service_account_email}/keys"
+      headers:
+        Content-Type: "application/json"
+      body:
+        privateKeyType: "TYPE_GOOGLE_CREDENTIALS_FILE"
+    timeout_seconds: 15
+    extract:
+      new_credential: "$.privateKeyData"
+    assert:
+      - path: "$.name"
+        exists: true
+
+  test:
+    http:
+      method: POST
+      url: "https://oauth2.googleapis.com/token"
+      headers:
+        Content-Type: "application/x-www-form-urlencoded"
+      body:
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"
+        assertion: "${minted_credential}"
+    timeout_seconds: 15
+    assert:
+      - path: "$.access_token"
+        exists: true
+      - path: "$.token_type"
+        equals: "Bearer"
+
+  retire:
+    http:
+      method: DELETE
+      url: "https://iam.googleapis.com/v1/projects/${inputs.project_id}/serviceAccounts/${inputs.service_account_email}/keys/${previous.provider_id}"
+    timeout_seconds: 15
+    assert:
+      - path: "$.name"
+        exists: true
+        allow_status: [200, 404]
+
+track:
+  provider_id: "$.name"
+
+limits:
+  max_retries: 1
+  retry_on: [429, 500, 503]
+  max_response_bytes: 65536
+  step_timeout_seconds: 15

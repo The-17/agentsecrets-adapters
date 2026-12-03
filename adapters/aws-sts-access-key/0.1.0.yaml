@@ -1,0 +1,69 @@
+# Conforms to adapter spec v1 (schema/adapter-v1.json).
+# AWS IAM access-key rotation: CreateAccessKey -> STS GetCallerIdentity -> DeleteAccessKey.
+
+meta:
+  id: aws-sts-access-key
+  version: 0.1.0
+  display_name: "AWS IAM Access Key"
+  author: "@agentsecrets"
+  description: "Rotates an AWS IAM access key: creates a replacement key with IAM, verifies it with STS GetCallerIdentity, then deletes the previous key."
+  allowed_hosts:
+    - iam.amazonaws.com
+    - sts.amazonaws.com
+
+auth:
+  primitive: aws_sigv4
+  credential_source: admin_credential
+  credential_field: secret_access_key
+  service: iam
+  region: us-east-1
+
+inputs:
+  user_name:
+    type: string
+    min_length: 1
+    max_length: 64
+    description: "IAM user whose access key rotates"
+
+operations:
+  mint:
+    http:
+      method: POST
+      url: "https://iam.amazonaws.com/?Action=CreateAccessKey&UserName=${inputs.user_name}&Version=2010-05-08"
+    timeout_seconds: 15
+    extract:
+      new_credential: "$.CreateAccessKeyResult.AccessKey.SecretAccessKey"
+    assert:
+      - path: "$.CreateAccessKeyResult.AccessKey.AccessKeyId"
+        exists: true
+
+  test:
+    http:
+      method: POST
+      url: "https://sts.amazonaws.com/?Action=GetCallerIdentity&Version=2011-06-15"
+      auth_override:
+        primitive: bearer_token
+        credential_source: minted_credential
+    timeout_seconds: 15
+    assert:
+      - path: "$.GetCallerIdentityResponse.GetCallerIdentityResult.Arn"
+        exists: true
+
+  retire:
+    http:
+      method: POST
+      url: "https://iam.amazonaws.com/?Action=DeleteAccessKey&AccessKeyId=${previous.provider_id}&UserName=${inputs.user_name}&Version=2010-05-08"
+    timeout_seconds: 15
+    assert:
+      - path: "$.ResponseMetadata.HTTPStatusCode"
+        one_of: [200, 404]
+        allow_status: [200, 404]
+
+track:
+  provider_id: "$.CreateAccessKeyResult.AccessKey.AccessKeyId"
+
+limits:
+  max_retries: 1
+  retry_on: [429, 500, 503]
+  max_response_bytes: 65536
+  step_timeout_seconds: 15

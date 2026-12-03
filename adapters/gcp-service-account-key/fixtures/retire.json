@@ -1,0 +1,14 @@
+{
+  "operation": "retire",
+  "request_match": {
+    "method": "DELETE",
+    "host": "iam.googleapis.com",
+    "path": "/v1/projects/agentsecrets-prod/serviceAccounts/rotator@agentsecrets-prod.iam.gserviceaccount.com/keys/CANARY_KEY_ID_001"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "name": "projects/agentsecrets-prod/serviceAccounts/rotator@agentsecrets-prod.iam.gserviceaccount.com/keys/CANARY_KEY_ID_001"
+    }
+  }
+}

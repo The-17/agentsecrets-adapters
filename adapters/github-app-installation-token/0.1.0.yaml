@@ -1,0 +1,61 @@
+# Conforms to adapter spec v1 (schema/adapter-v1.json).
+# GitHub App installation token rotation: mint token -> test authenticated API -> let it expire.
+
+meta:
+  id: github-app-installation-token
+  version: 0.1.0
+  display_name: "GitHub App Installation Token"
+  author: "@agentsecrets"
+  description: "Rotates a GitHub App installation access token: mints a short-lived token using the app JWT derived from the app private key, verifies it against an authenticated endpoint, then lets it expire (no revocation step)."
+  allowed_hosts:
+    - api.github.com
+
+auth:
+  primitive: bearer_token
+  credential_source: admin_credential
+  credential_field: app_jwt
+
+inputs:
+  installation_id:
+    type: integer
+    minimum: 1
+    description: "Installation id the app mints a token for"
+
+operations:
+  mint:
+    http:
+      method: POST
+      url: "https://api.github.com/app/installations/${inputs.installation_id}/access_tokens"
+      headers:
+        Accept: "application/vnd.github+json"
+    timeout_seconds: 15
+    extract:
+      new_credential: "$.token"
+    assert:
+      - path: "$.expires_at"
+        exists: true
+
+  test:
+    http:
+      method: GET
+      url: "https://api.github.com/installation/repositories"
+      headers:
+        Accept: "application/vnd.github+json"
+      auth_override:
+        primitive: bearer_token
+        credential_source: minted_credential
+    timeout_seconds: 15
+    assert:
+      - path: "$.total_count"
+        exists: true
+
+  retire: null
+
+track:
+  expires_at: "$.expires_at"
+
+limits:
+  max_retries: 1
+  retry_on: [429, 500, 502, 503]
+  max_response_bytes: 65536
+  step_timeout_seconds: 15

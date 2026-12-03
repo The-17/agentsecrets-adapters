@@ -1,0 +1,15 @@
+{
+  "operation": "retire",
+  "request_match": {
+    "method": "POST",
+    "host": "iam.amazonaws.com",
+    "path": "/",
+    "query": { "Action": "DeleteAccessKey", "AccessKeyId": "CANARY_ACCESS_KEY_ID_001", "Version": "2010-05-08" }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "ResponseMetadata": { "HTTPStatusCode": 200 }
+    }
+  }
+}

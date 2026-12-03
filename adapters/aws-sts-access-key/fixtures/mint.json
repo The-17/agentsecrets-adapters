@@ -1,0 +1,24 @@
+{
+  "operation": "mint",
+  "request_match": {
+    "method": "POST",
+    "host": "iam.amazonaws.com",
+    "path": "/",
+    "query": { "Action": "CreateAccessKey", "UserName": "agentsecrets-rotation", "Version": "2010-05-08" }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "CreateAccessKeyResult": {
+        "AccessKey": {
+          "UserName": "agentsecrets-rotation",
+          "AccessKeyId": "CANARY_ACCESS_KEY_ID_001",
+          "Status": "Active",
+          "SecretAccessKey": "CANARY_MINTED_CREDENTIAL_001",
+          "CreateDate": "2026-12-03T00:00:00Z"
+        }
+      }
+    }
+  },
+  "notes": "CANARY_* sentinels stand in for all secret-shaped values."
+}

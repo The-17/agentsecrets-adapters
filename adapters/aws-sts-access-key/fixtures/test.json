@@ -1,0 +1,22 @@
+{
+  "operation": "test",
+  "request_match": {
+    "method": "POST",
+    "host": "sts.amazonaws.com",
+    "path": "/",
+    "query": { "Action": "GetCallerIdentity", "Version": "2011-06-15" }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "GetCallerIdentityResponse": {
+        "GetCallerIdentityResult": {
+          "Arn": "arn:aws:iam::123456789012:user/agentsecrets-rotation",
+          "UserId": "CANARY_USER_ID_001",
+          "Account": "123456789012"
+        },
+        "ResponseMetadata": { "HTTPStatusCode": 200 }
+      }
+    }
+  }
+}

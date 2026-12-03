@@ -1,0 +1,19 @@
+{
+  "operation": "mint",
+  "request_match": {
+    "method": "POST",
+    "host": "iam.googleapis.com",
+    "path": "/v1/projects/agentsecrets-prod/serviceAccounts/rotator@agentsecrets-prod.iam.gserviceaccount.com/keys",
+    "body": { "privateKeyType": "TYPE_GOOGLE_CREDENTIALS_FILE" }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "name": "projects/agentsecrets-prod/serviceAccounts/rotator@agentsecrets-prod.iam.gserviceaccount.com/keys/CANARY_KEY_ID_001",
+      "privateKeyType": "TYPE_GOOGLE_CREDENTIALS_FILE",
+      "keyAlgorithm": "KEY_ALG_RSA_2048",
+      "privateKeyData": "CANARY_MINTED_CREDENTIAL_001"
+    }
+  },
+  "notes": "CANARY_* sentinels stand in for all secret-shaped values."
+}

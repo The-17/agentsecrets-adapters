@@ -1,0 +1,18 @@
+{
+  "operation": "mint",
+  "request_match": {
+    "method": "POST",
+    "host": "api.github.com",
+    "path": "/app/installations/12345678/access_tokens"
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "token": "CANARY_MINTED_CREDENTIAL_001",
+      "expires_at": "2026-12-03T01:00:00Z",
+      "permissions": { "contents": "read", "metadata": "read" },
+      "repository_selection": "selected"
+    }
+  },
+  "notes": "CANARY_* sentinels stand in for all secret-shaped values."
+}
