@@ -1,0 +1,11 @@
+{
+  "adapter": "postgres",
+  "version": "1.0.0",
+  "content_hash": "sha256:4b42cba52172229f621fc34d320e2b107ee6ad0536ed03cc0aa9e4cf9c8bf0d7",
+  "approver": "SteppaCodes",
+  "pr": "0",
+  "approved_at": "2026-12-03T19:02:36.513217+00:00",
+  "key_id": "e6b758cf48c2f797",
+  "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+  "signature": "7d841de6d9bad9896dd9ca0311c7e3f4a500a97b8d825365b0325ae0c356cc1c7c30b1063e4607d8ebac75f22afdac9814432943dfbc772dee1e156a25cf470c"
+}

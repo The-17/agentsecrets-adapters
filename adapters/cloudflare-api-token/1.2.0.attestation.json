@@ -1,0 +1,11 @@
+{
+  "adapter": "cloudflare-api-token",
+  "version": "1.2.0",
+  "content_hash": "sha256:e7bc782c6652b578b862438b25a1fb8234ed897b543a75ae73d54f2d72d16d43",
+  "approver": "SteppaCodes",
+  "pr": "0",
+  "approved_at": "2026-12-03T19:02:36.512816+00:00",
+  "key_id": "e6b758cf48c2f797",
+  "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
+  "signature": "b356aab079971fdb246077c8d9d65d7c077c7fcc5984c85268358e629f4a60610abdaf67eadaac60fd254613abf46feaec29799839f6208aeeb836f46f70f107"
+}

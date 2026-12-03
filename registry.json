@@ -3,6 +3,42 @@
   "spec_version": 1,
   "adapters": [
     {
+      "id": "aws-sts-access-key",
+      "namespace": "public",
+      "author": "@agentsecrets",
+      "display_name": "AWS IAM Access Key",
+      "description": "Rotates an AWS IAM access key: creates a replacement key with IAM, verifies it with STS GetCallerIdentity, then deletes the previous key.",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "path": "adapters/aws-sts-access-key/0.1.0.yaml",
+          "content_hash": "sha256:6ce49b08ee87e963159a1497ed17977d5ae79b45849f7f331c79df4b8376b58b",
+          "spec_version": 1,
+          "status": "in_review",
+          "signature": null,
+          "note": "Automated gate passed; awaiting human review."
+        }
+      ]
+    },
+    {
+      "id": "azure-ad-app-secret",
+      "namespace": "public",
+      "author": "@agentsecrets",
+      "display_name": "Microsoft Entra Application Client Secret",
+      "description": "Adds a new application password, proves it with a client-credentials token, then removes the old password.",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "path": "adapters/azure-ad-app-secret/0.1.0.yaml",
+          "content_hash": "sha256:cfae98c0f1b0e8e683091b970f2e5e07428911a095f285f30c51ad404a5a89aa",
+          "spec_version": 1,
+          "status": "in_review",
+          "signature": null,
+          "note": "Automated gate passed; awaiting human review."
+        }
+      ]
+    },
+    {
       "id": "cloudflare-api-token",
       "namespace": "public",
       "author": "@agentsecrets",
@@ -21,6 +57,60 @@
             "public_key": "5d2cf811f29d9487287cd6c0a08fc7333a6b26305f26a1fab958cfe4467b339e",
             "signature": "dbd16b8863fe178464a48d26320053a711ae21ec2cafa032d5fe465ebe237a1660ce69b26947cb1bbac79ed41eaa3180155b05981d81a1e3d538afc3485dc00d"
           }
+        }
+      ]
+    },
+    {
+      "id": "datadog-api-key",
+      "namespace": "public",
+      "author": "@agentsecrets",
+      "display_name": "Datadog API Key",
+      "description": "Creates a scoped Datadog API key, validates the minted key, then deletes the old one.",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "path": "adapters/datadog-api-key/0.1.0.yaml",
+          "content_hash": "sha256:7ae97c5dafc89f5c8bc5c98e25103a30550ecb8c81a2beb8ad52d1f25bc4ba48",
+          "spec_version": 1,
+          "status": "in_review",
+          "signature": null,
+          "note": "Automated gate passed; awaiting human review."
+        }
+      ]
+    },
+    {
+      "id": "gcp-service-account-key",
+      "namespace": "public",
+      "author": "@agentsecrets",
+      "display_name": "GCP Service Account Key",
+      "description": "Rotates a GCP service account key: creates a replacement key via IAM, validates it by exchanging its signed assertion for an OAuth2 access token, then deletes the previous key.",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "path": "adapters/gcp-service-account-key/0.1.0.yaml",
+          "content_hash": "sha256:b02efa45d57badccd09c88f6955f323d92aba240d24642d857c1d2cb069a8327",
+          "spec_version": 1,
+          "status": "in_review",
+          "signature": null,
+          "note": "Automated gate passed; awaiting human review."
+        }
+      ]
+    },
+    {
+      "id": "github-app-installation-token",
+      "namespace": "public",
+      "author": "@agentsecrets",
+      "display_name": "GitHub App Installation Token",
+      "description": "Rotates a GitHub App installation access token: mints a short-lived token using the app JWT derived from the app private key, verifies it against an authenticated endpoint, then lets it expire (no revocation step).",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "path": "adapters/github-app-installation-token/0.1.0.yaml",
+          "content_hash": "sha256:910317c33e9e40d2214764ae04bcbc49d381864d68e91c19780de411e3845847",
+          "spec_version": 1,
+          "status": "in_review",
+          "signature": null,
+          "note": "Automated gate passed; awaiting human review."
         }
       ]
     },
